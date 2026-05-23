@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Accueil</a>
+  <a href="videos.html">Vidéos</a>
+  <a href="contact.html">Contact</a>
+  <a href="reponses.html">Réponses</a>
+  <a href="music.html">Lecteur Musique</a>
+</nav>
+
+<div class="page">
+  <div class="card">
+    <h1>Contact</h1>
+    <p>Envoie-moi un message, il apparaîtra dans la page Réponses.</p>
+
+    <form id="contactForm">
+      <input type="text" id="name" placeholder="Votre nom" required>
+      <input type="email" id="email" placeholder="Votre email" required>
+      <textarea id="message" placeholder="Votre message" required></textarea>
+      <button type="submit" class="btn">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('contactForm');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    const stored = localStorage.getItem('messages');
+    const messages = stored ? JSON.parse(stored) : [];
+
+    messages.push({
+      name,
+      email,
+      message,
+      date: new Date().toLocaleString(),
+      status: "attente"
+    });
+
+    localStorage.setItem('messages', JSON.stringify(messages));
+
+    alert('Message envoyé !');
+    form.reset();
+  });
+</script>
+
+</body>
+</html>

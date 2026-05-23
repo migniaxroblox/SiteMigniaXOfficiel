@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Lecteur Musique</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    nav {
+      display: flex;
+      gap: 16px;
+      padding: 14px 30px;
+      background: #000;
+      border-bottom: 1px solid #181818;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav a {
+      color: #b3b3b3;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    .page {
+      padding: 24px 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .music-shell {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      min-height: 70vh;
+    }
+
+    .sidebar {
+      background: #121212;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main {
+      background: #121212;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 8px;
+    }
+
+    .spotify-green {
+      color: #1db954;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      background: #242424;
+      border: 1px solid #333;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="text"]::placeholder {
+      color: #777;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #1db954;
+      color: #000;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .add-form {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #1db95422;
+      color: #1db954;
+      border: 1px solid #1db95455;
+      margin-bottom: 4px;
+    }
+
+    .library {
+      margin-top: 14px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .track {
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .track:hover {
+      background: #1f1f1f;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-url {
+      font-size: 0.7rem;
+      color: #777;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reactions {
+      display: flex;
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+
+    .reaction-btn {
+      background: transparent;
+      border: none;
+      color: #b3b3b3;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 999px;
+    }
+
+    .reaction-btn:hover {
+      background: #2a2a2a;
+      color: #fff;
+    }
+
+    .player-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      flex: 1;
+      min-height: 260px;
+    }
+
+    iframe {
+      border: none;
+    }
+
+    .current-meta {
+      font-size: 0.85rem;
+      color: #b3b3b3;
+    }
+
+    @media (max-width: 900px) {
+      .music-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Accueil</a>
+  <a href="videos.html">Vidéos</a>
+  <a href="contact.html">Contact</a>
+  <a href="reponses.html">Réponses</a>
+  <a href="music.html" class="spotify-green">Lecteur Musique</a>
+</nav>
+
+<div class="page">
+  <div class="music-shell">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2 class="spotify-green">Mini Spotify</h2>
+      <p style="font-size:0.85rem; color:#b3b3b3;">
+        Recherche une musique sur YouTube, puis ajoute-la à ta bibliothèque pour la lire ici, sans interface YouTube.
+      </p>
+
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Rechercher sur YouTube (titre, artiste...)">
+        <button class="btn" id="searchBtn">🔍</button>
+      </div>
+
+      <div class="add-form">
+        <span class="pill">Ajouter une musique</span>
+        <input type="text" id="titleInput" placeholder="Titre (facultatif)">
+        <input type="text" id="urlInput" placeholder="URL YouTube (https://www.youtube.com/watch?v=...)">
+        <button class="btn" id="addBtn">Ajouter à la bibliothèque</button>
+      </div>
+
+      <h3 style="margin-top:14px; font-size:0.95rem;">Bibliothèque</h3>
+      <div class="library" id="library"></div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <div>
+        <h2 id="currentTitle">Aucune musique en cours</h2>
+        <p class="current-meta" id="currentInfo">
+          Choisis une musique dans la bibliothèque pour la lancer.
+        </p>
+      </div>
+
+      <div class="player-box">
+        <iframe id="player" width="100%" height="100%" src=""
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const searchInput = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const titleInput = document.getElementById("titleInput");
+  const urlInput = document.getElementById("urlInput");
+  const addBtn = document.getElementById("addBtn");
+  const libraryDiv = document.getElementById("library");
+  const player = document.getElementById("player");
+  const currentTitle = document.getElementById("currentTitle");
+  const currentInfo = document.getElementById("currentInfo");
+
+  function loadLibrary() {
+    const raw = localStorage.getItem("spotifyLikeLibrary");
+    return raw ? JSON.parse(raw) : [];
+  }
+
+  function saveLibrary(lib) {
+    localStorage.setItem("spotifyLikeLibrary", JSON.stringify(lib));
+  }
+
+  function avatarColorFromText(text) {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+      hash = text.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const hue = hash % 360;
+    return `hsl(${hue}, 70%, 45%)`;
+  }
+
+  function extractVideoId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes("youtube.com")) {
+        return u.searchParams.get("v");
+      }
+      if (u.hostname === "youtu.be") {
+        return u.pathname.slice(1);
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  function renderLibrary() {
+    const lib = loadLibrary();
+    libraryDiv.innerHTML = "";
+
+    if (!lib.length) {
+      libraryDiv.innerHTML = "<p style='font-size:0.85rem; color:#777;'>Aucune musique pour l’instant.</p>";
+      return;
+    }
+
+    lib.forEach((track, index) => {
+      const div = document.createElement("div");
+      div.className = "track";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      const label = (track.title || "M").trim()[0]?.toUpperCase() || "M";
+      avatar.textContent = label;
+      avatar.style.background = avatarColorFromText(track.title || track.url);
+
+      const info = document.createElement("div");
+      info.className = "track-info";
+      info.innerHTML = `
+        <div class="track-title">${track.title || "Sans titre"}</div>
+        <div class="track-url">${track.url}</div>
+      `;
+
+      const reactions = document.createElement("div");
+      reactions.className = "reactions";
+
+      const heartBtn = document.createElement("button");
+      heartBtn.className = "reaction-btn";
+      heartBtn.innerHTML = `❤️ <span>${track.reactions?.heart || 0}</span>`;
+      heartBtn.onclick = (e) => {
+        e.stopPropagation();
+        updateReaction(index, "heart");
+      };
+
+      const laughBtn = document.createElement("button");
+      laughBtn.className = "reaction-btn";
+      laughBtn.innerHTML = `😂 <span>${track.reactions?.laugh || 0}</span>`;
+      laughBtn.onclick = (e) => {
+        e.stopPropagation();
+        updateReaction(index, "laugh");
+      };
+
+      const likeBtn = document.createElement("button");
+      likeBtn.className = "reaction-btn";
+      likeBtn.innerHTML = `👍 <span>${track.reactions?.like || 0}</span>`;
+      likeBtn.onclick = (e) => {
+        e.stopPropagation();
+        updateReaction(index, "like");
+      };
+
+      reactions.appendChild(heartBtn);
+      reactions.appendChild(laughBtn);
+      reactions.appendChild(likeBtn);
+
+      div.appendChild(avatar);
+      div.appendChild(info);
+      div.appendChild(reactions);
+
+      div.onclick = () => playTrack(index);
+
+      libraryDiv.appendChild(div);
+    });
+  }
+
+  function updateReaction(index, type) {
+    const lib = loadLibrary();
+    const track = lib[index];
+    if (!track.reactions) track.reactions = { heart: 0, laugh: 0, like: 0 };
+    track.reactions[type] = (track.reactions[type] || 0) + 1;
+    saveLibrary(lib);
+    renderLibrary();
+  }
+
+  function playTrack(index) {
+    const lib = loadLibrary();
+    const track = lib[index];
+    if (!track) return;
+
+    const id = extractVideoId(track.url);
+    if (!id) {
+      alert("URL YouTube invalide.");
+      return;
+    }
+
+    const embed = `https://www.youtube.com/embed/${id}?autoplay=1`;
+    player.src = embed;
+    currentTitle.textContent = track.title || "Lecture en cours";
+    currentInfo.textContent = track.url;
+  }
+
+  addBtn.onclick = () => {
+    const title = titleInput.value.trim();
+    const url = urlInput.value.trim();
+    if (!url) {
+      alert("Entre une URL YouTube.");
+      return;
+    }
+
+    const id = extractVideoId(url);
+    if (!id) {
+      alert("URL YouTube invalide.");
+      return;
+    }
+
+    const lib = loadLibrary();
+    lib.push({
+      title,
+      url,
+      reactions: { heart: 0, laugh: 0, like: 0 }
+    });
+    saveLibrary(lib);
+
+    titleInput.value = "";
+    urlInput.value = "";
+    renderLibrary();
+  };
+
+  searchBtn.onclick = () => {
+    const q = searchInput.value.trim();
+    if (!q) return;
+    const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " music");
+    window.open(url, "_blank");
+  };
+
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      searchBtn.click();
+    }
+  });
+
+  renderLibrary();
+</script>
+
+</body>
+</html>

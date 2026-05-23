@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Réponses</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Accueil</a>
+  <a href="videos.html">Vidéos</a>
+  <a href="contact.html">Contact</a>
+  <a href="reponses.html">Réponses</a>
+  <a href="music.html">Lecteur Musique</a>
+</nav>
+
+<div class="page">
+
+  <!-- LOGIN -->
+  <div class="card" id="loginCard">
+    <h1>Réponses</h1>
+    <p>Accès réservé.</p>
+
+    <input type="password" id="password" class="password-input" placeholder="Mot de passe">
+    <button class="btn" id="loginBtn">Entrer</button>
+  </div>
+
+  <!-- GRID DES MESSAGES -->
+  <div class="messages-grid" id="messagesGrid" style="display:none;"></div>
+
+</div>
+
+<script>
+  const PASSWORD = "MigniaX2026";
+
+  const loginBtn = document.getElementById("loginBtn");
+  const passwordInput = document.getElementById("password");
+  const loginCard = document.getElementById("loginCard");
+  const messagesGrid = document.getElementById("messagesGrid");
+
+  loginBtn.addEventListener("click", () => {
+    if (passwordInput.value === PASSWORD) {
+      loginCard.style.display = "none";
+      messagesGrid.style.display = "grid";
+      loadMessages();
+    } else {
+      alert("Mot de passe incorrect");
+    }
+  });
+
+  function loadMessages() {
+    const stored = localStorage.getItem("messages");
+    const messages = stored ? JSON.parse(stored) : [];
+
+    messagesGrid.innerHTML = "";
+
+    messages.forEach((msg, index) => {
+      const card = document.createElement("div");
+      card.className = "message-card";
+
+      // Bouton supprimer visible uniquement si ignoré
+      const deleteButton = msg.status === "ignore"
+        ? `<button class="reply-btn" style="background:#880000;" onclick="deleteForever(${index})">Supprimer définitivement</button>`
+        : "";
+
+      card.innerHTML = `
+        <span class="status status-${msg.status}">
+          ${msg.status === "attente" ? "En attente" : msg.status === "repondu" ? "Répondu" : "Ignoré"}
+        </span>
+
+        <h3>${msg.name}</h3>
+        <p>${msg.email}</p>
+        <p>${msg.message}</p>
+        <small>${msg.date}</small>
+        <br><br>
+
+        <button class="reply-btn" onclick="reply(${index}, '${msg.email}')">Répondre</button>
+        <button class="reply-btn" style="background:#ff0044;" onclick="ignoreMsg(${index}, '${msg.email}')">Ignorer</button>
+
+        ${deleteButton}
+      `;
+
+      messagesGrid.appendChild(card);
+    });
+  }
+
+  function reply(index, email) {
+    const stored = localStorage.getItem("messages");
+    const messages = stored ? JSON.parse(stored) : [];
+
+    messages[index].status = "repondu";
+    localStorage.setItem("messages", JSON.stringify(messages));
+
+    window.location.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}`;
+
+    loadMessages();
+  }
+
+  function ignoreMsg(index, email) {
+    const stored = localStorage.getItem("messages");
+    const messages = stored ? JSON.parse(stored) : [];
+
+    messages[index].status = "ignore";
+    localStorage.setItem("messages", JSON.stringify(messages));
+
+    const subject = encodeURIComponent("Votre message a été ignoré");
+    const body = encodeURIComponent(
+      "Bonjour,\n\nVotre message a été ignoré. Merci de le renvoyer si besoin.\n\nCordialement."
+    );
+
+    window.location.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
+
+    loadMessages();
+  }
+
+  function deleteForever(index) {
+    const stored = localStorage.getItem("messages");
+    const messages = stored ? JSON.parse(stored) : [];
+
+    messages.splice(index, 1);
+    localStorage.setItem("messages", JSON.stringify(messages));
+
+    loadMessages();
+  }
+</script>
+
+</body>
+</html>
